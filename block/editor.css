@@ -1,0 +1,3 @@
+/* Filter buttons wait for the front-end script; show them in the editor preview. */
+.wp-block-framegrid-gallery .framegrid__filters[hidden] { display: flex; }
+.wp-block-framegrid-gallery .components-disabled a { cursor: default; }
