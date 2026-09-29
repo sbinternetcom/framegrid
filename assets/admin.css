@@ -1,0 +1,4 @@
+.framegrid-copy { display: inline-flex; gap: 6px; align-items: center; max-width: 100%; }
+.framegrid-copy__input { width: 16em; max-width: 100%; font-size: 12px; }
+.framegrid-shortcode-panel .framegrid-copy__input { width: 100%; }
+.column-framegrid_shortcode { width: 23em; }

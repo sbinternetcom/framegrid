@@ -4,7 +4,7 @@ Tags: gallery, image gallery, masonry, lightbox, photo gallery
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Lightweight image galleries with grid, masonry and justified layouts, hover effe
 
 == Description ==
 
-FrameGrid adds a gallery block, a native Divi 5 module, and a `[framegrid]` shortcode. It is built to stay small: the three layouts are pure CSS, and the only script (under 4 KB gzipped, no jQuery) is loaded only on pages whose galleries use the lightbox, filters or entrance animations.
+FrameGrid adds a gallery block, a native Divi 5 module, saved galleries, and a `[framegrid]` shortcode. It is built to stay small: the three layouts are pure CSS, and the only script (under 4 KB gzipped, no jQuery) is loaded only on pages whose galleries use the lightbox, filters or entrance animations.
 
 Features:
 
@@ -30,6 +30,7 @@ Features:
 * Optional shuffled order
 * Responsive `srcset` and native lazy loading from WordPress core
 * Native Divi 5 module with a live Visual Builder preview
+* Saved galleries under **Galleries** in wp-admin, placed anywhere with a short `[framegrid id="…"]` code
 * No settings page, no custom tables, no external services
 
 Native Divi 5 integration is included. Find **FrameGrid Gallery** in the Divi 5 module library; it has the same options as the block, with images chosen in Divi's own gallery picker. The builder preview is rendered by the same code as the published page. Justified rows use the CSS-only layout in the builder and are fine-tuned on the published page.
@@ -41,13 +42,23 @@ Native Divi 5 integration is included. Find **FrameGrid Gallery** in the Divi 5 
 3. Edit a post or page and add the **FrameGrid Gallery** block, or add the **FrameGrid Gallery** module in the Divi 5 Visual Builder.
 4. Pick images, then set the layout, effects, captions, links and filters in the block sidebar or module settings.
 
+For Divi 4, other page builders, widgets or the classic editor, go to **Galleries > Add New Gallery**, build the gallery, publish it, and paste its shortcode (shown in the sidebar and in the Galleries list) wherever you want it.
+
 == Shortcode ==
 
-Use the shortcode in classic content, widgets, or another page builder's text or code module:
+Use the shortcode in classic content, widgets, Divi 4, or another page builder's text or code module.
+
+The easiest way is a saved gallery. Create it under **Galleries**, then paste its shortcode:
+
+`[framegrid id="42"]`
+
+Editing the gallery updates every page that uses it. Only published galleries are shown to visitors; drafts are visible only to people who can edit them, so you can preview a draft inside your page builder.
+
+You can also build a gallery inline, without saving it first:
 
 `[framegrid ids="12,15,18,21" layout="masonry" columns="4" hover="grayscale" captions="hover"]`
 
-Attributes and their defaults:
+Inline attributes and their defaults:
 
 * `ids`: comma-separated attachment IDs (required)
 * `layout`: `grid`, `masonry` or `justified` (default `grid`)
@@ -96,6 +107,11 @@ Set `--fg-accent` (background) and `--fg-accent-text` (text) on `.framegrid` in 
 The Divi 5 Visual Builder bundle is built from editable source shipped in the plugin itself: `divi/visual-builder/src/` plus `package.json` and `webpack.config.js` in `divi/visual-builder/`. Run `npm install && npm run build` there to regenerate `divi/visual-builder/build/`. The Gutenberg block and front-end files (`block/index.js`, `assets/framegrid.js`) need no build step; edit them directly.
 
 == Changelog ==
+
+= 0.2.0 =
+* Saved galleries: a Galleries screen in wp-admin with the full block editor and live preview, and a short `[framegrid id="…"]` code for Divi 4, other page builders, widgets and the classic editor.
+* Gallery screens always use the block editor, even when Divi's Classic Editor setting is on.
+* Stylesheet loads in the page head on pages using the shortcode, and in the Divi 4 Visual Builder.
 
 = 0.1.0 =
 * Initial release: Gutenberg block, native Divi 5 module and `[framegrid]` shortcode.

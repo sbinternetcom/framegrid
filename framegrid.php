@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FrameGrid
  * Description:       Lightweight image galleries: grid, masonry and justified layouts, hover effects, filters and a built-in lightbox.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            SB Internet
@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'FRAMEGRID_VERSION', get_file_data( __FILE__, array( 'Version' => 'Version' ) )['Version'] );
 require_once __DIR__ . '/includes/gallery.php';
 require_once __DIR__ . '/includes/attachment-fields.php';
+require_once __DIR__ . '/includes/saved-galleries.php';
 
 /** Register shared assets without forcing site-wide enqueues. */
 function framegrid_register_assets() {
@@ -95,8 +96,16 @@ function framegrid_enqueue_divi5_visual_builder_assets() {
 }
 add_action( 'divi_visual_builder_assets_before_enqueue_scripts', 'framegrid_enqueue_divi5_visual_builder_assets' );
 
-/** [framegrid ids="1,2,3" layout="masonry"] for classic content, widgets and other page builders. */
+/**
+ * [framegrid id="42"] shows a saved gallery from the Galleries screen.
+ * [framegrid ids="1,2,3" layout="masonry"] builds one inline.
+ * For classic content, widgets, Divi 4 and other page builders.
+ */
 function framegrid_shortcode( $atts ) {
-    return framegrid_render_gallery( framegrid_shortcode_atts( (array) $atts ), false );
+    $atts = (array) $atts;
+    if ( ! empty( $atts['id'] ) ) {
+        return framegrid_render_saved_gallery( $atts['id'] );
+    }
+    return framegrid_render_gallery( framegrid_shortcode_atts( $atts ), false );
 }
 add_shortcode( 'framegrid', 'framegrid_shortcode' );
