@@ -5,7 +5,7 @@
   "title": "FrameGrid Gallery",
   "category": "media",
   "icon": "format-gallery",
-  "description": "A lightweight image gallery with grid, masonry and justified layouts, hover effects, filters and a lightbox.",
+  "description": "A lightweight image gallery with grid, masonry and justified layouts, hover effects, overlays, animations, filters and a lightbox.",
   "keywords": [
     "gallery",
     "images",
@@ -94,6 +94,22 @@
       "type": "string",
       "default": "none"
     },
+    "stagger": {
+      "type": "boolean",
+      "default": false
+    },
+    "overlayStyle": {
+      "type": "string",
+      "default": "gradient"
+    },
+    "overlayColor": {
+      "type": "string",
+      "default": ""
+    },
+    "overlayOpacity": {
+      "type": "integer",
+      "default": 70
+    },
     "randomOrder": {
       "type": "boolean",
       "default": false
@@ -118,5 +134,5 @@
   "editorStyle": "file:./editor.css",
   "style": "framegrid-style",
   "render": "file:./render.php",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

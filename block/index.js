@@ -12,6 +12,8 @@
     var RangeControl = components.RangeControl;
     var TextControl = components.TextControl;
     var ToggleControl = components.ToggleControl;
+    var ColorPalette = components.ColorPalette;
+    var BaseControl = components.BaseControl;
     var ToolbarGroup = components.ToolbarGroup;
     var ToolbarButton = components.ToolbarButton;
     var Disabled = components.Disabled;
@@ -32,6 +34,7 @@
             var imageSizes = data.useSelect( function ( select ) {
                 return select( 'core/block-editor' ).getSettings().imageSizes || [];
             }, [] );
+            var palette = blockEditor.useSettings( 'color.palette' )[ 0 ] || [];
             var sizeOptions = imageSizes.map( function ( size ) {
                 return { label: size.name, value: size.slug };
             } );
@@ -150,10 +153,16 @@
                             options: [
                                 { label: __( 'None', 'framegrid' ), value: 'none' },
                                 { label: __( 'Fade in', 'framegrid' ), value: 'fade' },
-                                { label: __( 'Fade and rise', 'framegrid' ), value: 'rise' }
+                                { label: __( 'Fade and rise', 'framegrid' ), value: 'rise' },
+                                { label: __( 'Zoom in', 'framegrid' ), value: 'zoom' },
+                                { label: __( 'Blur in', 'framegrid' ), value: 'blur' }
                             ],
                             onChange: toggle( 'animation' ),
                             help: __( 'Plays as images scroll into view. Skipped for visitors who prefer reduced motion.', 'framegrid' )
+                        } ),
+                        a.animation !== 'none' && el( ToggleControl, {
+                            label: __( 'Stagger', 'framegrid' ), checked: a.stagger, onChange: toggle( 'stagger' ),
+                            help: __( 'Images that come into view together appear one after another.', 'framegrid' )
                         } )
                     ),
                     el( PanelBody, { title: __( 'Captions', 'framegrid' ), initialOpen: false },
@@ -171,10 +180,41 @@
                             label: __( 'Caption text', 'framegrid' ), value: a.captionSource,
                             options: [
                                 { label: __( 'Image caption', 'framegrid' ), value: 'caption' },
-                                { label: __( 'Image title', 'framegrid' ), value: 'title' }
+                                { label: __( 'Image title', 'framegrid' ), value: 'title' },
+                                { label: __( 'Title and caption', 'framegrid' ), value: 'both' }
                             ],
                             onChange: toggle( 'captionSource' )
-                        } )
+                        } ),
+                        ( a.captionStyle === 'overlay' || a.captionStyle === 'hover' ) && el( Fragment, null,
+                            el( SelectControl, {
+                                label: __( 'Overlay style', 'framegrid' ), value: a.overlayStyle,
+                                options: [
+                                    { label: __( 'Gradient', 'framegrid' ), value: 'gradient' },
+                                    { label: __( 'Tint', 'framegrid' ), value: 'tint' },
+                                    { label: __( 'Centered, with icon', 'framegrid' ), value: 'center' },
+                                    { label: __( 'Panel', 'framegrid' ), value: 'panel' }
+                                ],
+                                onChange: toggle( 'overlayStyle' ),
+                                help: {
+                                    gradient: __( 'A dark fade behind the text at the bottom.', 'framegrid' ),
+                                    tint: __( 'Washes the whole image in the overlay color.', 'framegrid' ),
+                                    center: __( 'Washes the image and centers the text, with a zoom or link icon.', 'framegrid' ),
+                                    panel: __( 'A solid bar along the bottom. On hover it slides up.', 'framegrid' )
+                                }[ a.overlayStyle ]
+                            } ),
+                            el( BaseControl, { id: 'framegrid-overlay-color', label: __( 'Overlay color', 'framegrid' ), help: __( 'Leave empty for the default.', 'framegrid' ), __nextHasNoMarginBottom: true },
+                                el( ColorPalette, {
+                                    colors: palette,
+                                    value: a.overlayColor || undefined,
+                                    enableAlpha: false,
+                                    clearable: true,
+                                    onChange: function ( value ) {
+                                        set( { overlayColor: value || '' } );
+                                    }
+                                } )
+                            ),
+                            el( RangeControl, { label: __( 'Overlay opacity (%)', 'framegrid' ), min: 0, max: 100, value: a.overlayOpacity, onChange: toggle( 'overlayOpacity' ) } )
+                        )
                     ),
                     el( PanelBody, { title: __( 'Links and lightbox', 'framegrid' ), initialOpen: false },
                         el( SelectControl, {

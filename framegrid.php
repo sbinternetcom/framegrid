@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       FrameGrid
- * Description:       Lightweight image galleries: grid, masonry and justified layouts, hover effects, filters and a built-in lightbox.
- * Version:           0.2.0
+ * Description:       Lightweight image galleries: grid, masonry and justified layouts, hover effects, overlays, animations, filters and a built-in lightbox.
+ * Version:           0.3.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            SB Internet

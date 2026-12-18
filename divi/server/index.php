@@ -76,7 +76,7 @@ class FrameGridModule implements DependencyInterface {
                 ?? $definition['default']['innerContent']['desktop']['value']
                 ?? '';
         }
-        foreach ( array( 'randomOrder', 'lightboxCaptions', 'openInNewTab', 'showFilters' ) as $key ) {
+        foreach ( array( 'randomOrder', 'lightboxCaptions', 'openInNewTab', 'showFilters', 'stagger' ) as $key ) {
             $settings[ $key ] = 'on' === $settings[ $key ];
         }
         // Divi's gallery field saves a comma-separated string of attachment IDs.

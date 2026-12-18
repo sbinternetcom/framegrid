@@ -31,6 +31,10 @@ function framegrid_defaults() {
         'filterAllLabel'   => '',
         'shadow'           => 'none',
         'animation'        => 'none',
+        'stagger'          => false,
+        'overlayStyle'     => 'gradient',
+        'overlayColor'     => '',
+        'overlayOpacity'   => 70,
         'randomOrder'      => false,
         'openInNewTab'     => false,
     );
@@ -43,10 +47,11 @@ function framegrid_choices() {
         'aspectRatio'   => array( '1/1', '4/3', '3/2', '16/9', '3/4', '2/3', 'original' ),
         'hoverEffect'   => array( 'zoom', 'none', 'lift', 'grayscale', 'dim' ),
         'captionStyle'  => array( 'none', 'below', 'overlay', 'hover' ),
-        'captionSource' => array( 'caption', 'title' ),
+        'captionSource' => array( 'caption', 'title', 'both' ),
         'linkTo'        => array( 'lightbox', 'file', 'attachment', 'custom', 'none' ),
         'shadow'        => array( 'none', 'soft', 'strong' ),
-        'animation'     => array( 'none', 'fade', 'rise' ),
+        'animation'     => array( 'none', 'fade', 'rise', 'zoom', 'blur' ),
+        'overlayStyle'  => array( 'gradient', 'tint', 'center', 'panel' ),
     );
 }
 
@@ -77,6 +82,10 @@ function framegrid_shortcode_atts( $atts ) {
         'filter_all_label'  => 'filterAllLabel',
         'shadow'            => 'shadow',
         'animation'         => 'animation',
+        'stagger'           => 'stagger',
+        'overlay'           => 'overlayStyle',
+        'overlay_color'     => 'overlayColor',
+        'overlay_opacity'   => 'overlayOpacity',
         'random'            => 'randomOrder',
         'new_tab'           => 'openInNewTab',
     );
@@ -113,12 +122,13 @@ function framegrid_normalize( $atts ) {
         'rowHeight'     => array( 80, 600 ),
         'gap'           => array( 0, 80 ),
         'radius'        => array( 0, 60 ),
+        'overlayOpacity' => array( 0, 100 ),
     );
     foreach ( $ints as $key => $range ) {
         $atts[ $key ] = max( $range[0], min( $range[1], (int) $atts[ $key ] ) );
     }
 
-    foreach ( array( 'lightboxCaptions', 'showFilters', 'randomOrder', 'openInNewTab' ) as $key ) {
+    foreach ( array( 'lightboxCaptions', 'showFilters', 'randomOrder', 'openInNewTab', 'stagger' ) as $key ) {
         $atts[ $key ] = filter_var( $atts[ $key ], FILTER_VALIDATE_BOOLEAN );
     }
 
@@ -129,8 +139,36 @@ function framegrid_normalize( $atts ) {
 
     $atts['images']         = array_values( array_unique( array_filter( array_map( 'absint', (array) $atts['images'] ) ) ) );
     $atts['filterAllLabel'] = sanitize_text_field( (string) $atts['filterAllLabel'] );
+    $atts['overlayColor']   = framegrid_sanitize_color( $atts['overlayColor'] );
 
     return $atts;
+}
+
+/**
+ * Accept a plain CSS color (hex, rgb[a](), hsl[a]()), a CSS variable reference, or nothing.
+ *
+ * Divi 5 color fields save global colors as `$variable(...)$` and pass them to modules
+ * as `var(--gcid-...)`, or as `hsl(from var(--gcid-...) ...)` when the color's opacity is
+ * lowered; these are resolved to the real color with Divi's own helper when Divi is
+ * loaded, so the overlay works even where Divi doesn't print its color variables.
+ *
+ * @param mixed $value Raw color.
+ * @return string Safe color, or '' to use the default.
+ */
+function framegrid_sanitize_color( $value ) {
+    $value = trim( (string) $value );
+    $divi  = '\\ET\\Builder\\Packages\\StyleLibrary\\Utils\\Utils';
+    if ( ( false !== strpos( $value, '$variable(' ) || false !== strpos( $value, 'var(--gcid-' ) ) && class_exists( $divi ) ) {
+        $value = trim( (string) $divi::resolve_global_color_to_value( $value ) );
+    }
+    if ( preg_match( '/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value )
+        || preg_match( '/^(?:rgba?|hsla?)\\([0-9.,%\\s\\/deg+-]+\\)$/i', $value )
+        || preg_match( '/^var\\(--[a-z0-9_-]+\\)$/i', $value )
+        // Relative color, as Divi writes a global color with its own opacity.
+        || preg_match( '/^hsla?\\(from (?:#[0-9a-f]{3,8}|var\\(--[a-z0-9_-]+\\))(?: calc\\([hsl] [+-] -?[0-9.]+%?\\)| [hsl]| -?[0-9.]+%?){3}(?: \\/ [0-9.]+%?)?\\)$/i', $value ) ) {
+        return $value;
+    }
+    return '';
 }
 
 /**
@@ -161,7 +199,8 @@ function framegrid_prepare_items( $atts ) {
             continue;
         }
 
-        $caption = 'title' === $atts['captionSource'] ? get_the_title( $id ) : wp_get_attachment_caption( $id );
+        $title   = 'caption' === $atts['captionSource'] ? '' : get_the_title( $id );
+        $caption = 'title' === $atts['captionSource'] ? '' : wp_get_attachment_caption( $id );
 
         switch ( $atts['linkTo'] ) {
             case 'lightbox':
@@ -181,6 +220,7 @@ function framegrid_prepare_items( $atts ) {
         $items[] = array(
             'id'      => $id,
             'ratio'   => $thumb[2] > 0 ? $thumb[1] / $thumb[2] : 1,
+            'title'   => (string) $title,
             'caption' => (string) $caption,
             'href'    => (string) $href,
             'full'    => $full,
@@ -247,16 +287,24 @@ function framegrid_render_gallery( $raw_atts, $is_block ) {
         'framegrid--captions-' . $atts['captionStyle'],
         'framegrid--shadow-' . $atts['shadow'],
         'framegrid--anim-' . $atts['animation'],
+        'framegrid--overlay-' . $atts['overlayStyle'],
     );
+    if ( $atts['stagger'] && 'none' !== $atts['animation'] ) {
+        $classes[] = 'framegrid--stagger';
+    }
     $style = sprintf(
-        '--fg-cols:%d;--fg-cols-t:%d;--fg-cols-m:%d;--fg-gap:%dpx;--fg-radius:%dpx;--fg-row-h:%dpx;',
+        '--fg-cols:%d;--fg-cols-t:%d;--fg-cols-m:%d;--fg-gap:%dpx;--fg-radius:%dpx;--fg-row-h:%dpx;--fg-overlay-o:%.2F;',
         $atts['columns'],
         $atts['columnsTablet'],
         $atts['columnsMobile'],
         $atts['gap'],
         $atts['radius'],
-        $atts['rowHeight']
+        $atts['rowHeight'],
+        $atts['overlayOpacity'] / 100
     );
+    if ( '' !== $atts['overlayColor'] ) {
+        $style .= '--fg-overlay:' . $atts['overlayColor'] . ';';
+    }
     if ( 'grid' === $atts['layout'] && 'original' !== $atts['aspectRatio'] ) {
         $style .= '--fg-ratio:' . $atts['aspectRatio'] . ';';
         $classes[] = 'framegrid--cropped';
@@ -274,6 +322,16 @@ function framegrid_render_gallery( $raw_atts, $is_block ) {
         foreach ( $wrapper as $name => $value ) {
             $wrapper_html .= sprintf( ' %s="%s"', $name, esc_attr( $value ) );
         }
+    }
+
+    // Tint and center overlays wash every image, captioned or not; center adds a zoom or link icon.
+    $overlay_mode = in_array( $atts['captionStyle'], array( 'overlay', 'hover' ), true );
+    $overlay_wash = $overlay_mode && in_array( $atts['overlayStyle'], array( 'tint', 'center' ), true );
+    $overlay_icon = '';
+    if ( $overlay_mode && 'center' === $atts['overlayStyle'] ) {
+        $overlay_icon = in_array( $atts['linkTo'], array( 'lightbox', 'file' ), true )
+            ? '<span class="framegrid__icon framegrid__icon--zoom" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg></span>'
+            : '<span class="framegrid__icon framegrid__icon--link" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 16L17 7M9 7h8v8"/></svg></span>';
     }
 
     $link_target = ( $atts['openInNewTab'] && in_array( $atts['linkTo'], array( 'file', 'attachment', 'custom' ), true ) )
@@ -304,7 +362,17 @@ function framegrid_render_gallery( $raw_atts, $is_block ) {
                     )
                 );
                 $filter_slugs = implode( ' ', array_map( 'sanitize_title', $item['filters'] ) );
+                $title_text   = trim( wp_strip_all_tags( $item['title'] ) );
                 $caption_text = trim( wp_strip_all_tags( $item['caption'] ) );
+                $caption_html = '';
+                if ( '' !== $title_text ) {
+                    $caption_html .= '<span class="framegrid__title">' . wp_kses_post( $item['title'] ) . '</span>';
+                }
+                if ( '' !== $caption_text ) {
+                    $caption_html .= '<span class="framegrid__text">' . wp_kses_post( $item['caption'] ) . '</span>';
+                }
+                $lightbox_text = implode( "\n", array_filter( array( $title_text, $caption_text ), 'strlen' ) );
+                $item_icon     = $item['href'] ? $overlay_icon : '';
                 $lightbox_attrs = '';
                 if ( $has_lightbox ) {
                     $lightbox_attrs = sprintf(
@@ -313,8 +381,8 @@ function framegrid_render_gallery( $raw_atts, $is_block ) {
                         $item['full'][2],
                         esc_attr( (string) wp_get_attachment_image_srcset( $item['id'], 'full' ) )
                     );
-                    if ( $atts['lightboxCaptions'] && '' !== $caption_text ) {
-                        $lightbox_attrs .= ' data-fg-caption="' . esc_attr( $caption_text ) . '"';
+                    if ( $atts['lightboxCaptions'] && '' !== $lightbox_text ) {
+                        $lightbox_attrs .= ' data-fg-caption="' . str_replace( "\n", '&#10;', esc_attr( $lightbox_text ) ) . '"';
                     }
                 }
                 ?>
@@ -324,8 +392,10 @@ function framegrid_render_gallery( $raw_atts, $is_block ) {
                     <?php else : ?>
                         <div class="framegrid__link"><?php echo $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></div>
                     <?php endif; ?>
-                    <?php if ( 'none' !== $atts['captionStyle'] && '' !== $caption_text ) : ?>
-                        <figcaption class="framegrid__caption"><?php echo wp_kses_post( $item['caption'] ); ?></figcaption>
+                    <?php if ( 'none' !== $atts['captionStyle'] && '' !== $caption_html ) : ?>
+                        <figcaption class="framegrid__caption"><?php echo $item_icon . $caption_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup and kses above. ?></figcaption>
+                    <?php elseif ( $overlay_wash ) : ?>
+                        <span class="framegrid__caption framegrid__caption--deco" aria-hidden="true"><?php echo $item_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></span>
                     <?php endif; ?>
                 </figure>
             <?php endforeach; ?>

@@ -321,6 +321,9 @@
                   },
                   "title": {
                     "label": "Image title"
+                  },
+                  "both": {
+                    "label": "Title and caption"
                   }
                 }
               }
@@ -868,6 +871,12 @@
                   },
                   "rise": {
                     "label": "Fade and rise"
+                  },
+                  "zoom": {
+                    "label": "Zoom in"
+                  },
+                  "blur": {
+                    "label": "Blur in"
                   }
                 }
               }
@@ -879,6 +888,39 @@
               "dynamicContent": false
             },
             "description": "Plays as images scroll into view. Skipped for visitors who prefer reduced motion."
+          }
+        }
+      }
+    },
+    "stagger": {
+      "type": "object",
+      "default": {
+        "innerContent": {
+          "desktop": {
+            "value": "off"
+          }
+        }
+      },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupSlug": "galleryEffects",
+            "priority": 35,
+            "render": true,
+            "attrName": "stagger.innerContent",
+            "label": "Stagger",
+            "component": {
+              "name": "divi/toggle",
+              "type": "field"
+            },
+            "features": {
+              "responsive": false,
+              "hover": false,
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "description": "Images that come into view together appear one after another. Needs an entrance animation."
           }
         }
       }
@@ -919,6 +961,131 @@
                     "label": "Overlay on hover"
                   }
                 }
+              }
+            },
+            "features": {
+              "responsive": false,
+              "hover": false,
+              "sticky": false,
+              "dynamicContent": false
+            }
+          }
+        }
+      }
+    },
+    "overlayStyle": {
+      "type": "object",
+      "default": {
+        "innerContent": {
+          "desktop": {
+            "value": "gradient"
+          }
+        }
+      },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupSlug": "galleryCaptionStyle",
+            "priority": 20,
+            "render": true,
+            "attrName": "overlayStyle.innerContent",
+            "label": "Overlay Style",
+            "component": {
+              "name": "divi/select",
+              "type": "field",
+              "props": {
+                "options": {
+                  "gradient": {
+                    "label": "Gradient"
+                  },
+                  "tint": {
+                    "label": "Tint"
+                  },
+                  "center": {
+                    "label": "Centered, with icon"
+                  },
+                  "panel": {
+                    "label": "Panel"
+                  }
+                }
+              }
+            },
+            "features": {
+              "responsive": false,
+              "hover": false,
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "description": "For overlay captions. Tint and Centered wash the whole image; Panel is a solid bar that slides up on hover."
+          }
+        }
+      }
+    },
+    "overlayColor": {
+      "type": "object",
+      "default": {
+        "innerContent": {
+          "desktop": {
+            "value": ""
+          }
+        }
+      },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupSlug": "galleryCaptionStyle",
+            "priority": 30,
+            "render": true,
+            "attrName": "overlayColor.innerContent",
+            "label": "Overlay Color",
+            "component": {
+              "name": "divi/color-picker",
+              "type": "field"
+            },
+            "features": {
+              "responsive": false,
+              "hover": false,
+              "sticky": false,
+              "dynamicContent": false
+            },
+            "description": "Leave empty for the default."
+          }
+        }
+      }
+    },
+    "overlayOpacity": {
+      "type": "object",
+      "default": {
+        "innerContent": {
+          "desktop": {
+            "value": "70%"
+          }
+        }
+      },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupSlug": "galleryCaptionStyle",
+            "priority": 40,
+            "render": true,
+            "attrName": "overlayOpacity.innerContent",
+            "label": "Overlay Opacity",
+            "component": {
+              "name": "divi/range",
+              "type": "field",
+              "props": {
+                "min": 0,
+                "max": 100,
+                "minLimit": 0,
+                "maxLimit": 100,
+                "step": 1,
+                "allowedUnits": [
+                  "%"
+                ],
+                "defaultUnit": "%"
               }
             },
             "features": {

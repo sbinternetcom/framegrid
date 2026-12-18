@@ -7,8 +7,8 @@ let React;
 
 const hooks = window?.vendor?.wp?.hooks || window?.wp?.hooks;
 
-const TOGGLES = [ 'randomOrder', 'lightboxCaptions', 'openInNewTab', 'showFilters' ];
-const INTEGERS = [ 'columns', 'columnsTablet', 'columnsMobile', 'rowHeight', 'gap', 'radius' ];
+const TOGGLES = [ 'randomOrder', 'lightboxCaptions', 'openInNewTab', 'showFilters', 'stagger' ];
+const INTEGERS = [ 'columns', 'columnsTablet', 'columnsMobile', 'rowHeight', 'gap', 'radius', 'overlayOpacity' ];
 
 // Mirrors FrameGridModule::gallery_settings() so the preview matches the front end.
 // Values are typed to satisfy the block's attribute schema at the block-renderer endpoint.

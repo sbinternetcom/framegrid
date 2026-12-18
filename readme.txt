@@ -4,15 +4,15 @@ Tags: gallery, image gallery, masonry, lightbox, photo gallery
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Lightweight image galleries with grid, masonry and justified layouts, hover effects, filters and a built-in lightbox.
+Lightweight image galleries with grid, masonry and justified layouts, hover effects, overlays, animations, filters and a built-in lightbox.
 
 == Description ==
 
-FrameGrid adds a gallery block, a native Divi 5 module, saved galleries, and a `[framegrid]` shortcode. It is built to stay small: the three layouts are pure CSS, and the only script (under 4 KB gzipped, no jQuery) is loaded only on pages whose galleries use the lightbox, filters or entrance animations.
+FrameGrid adds a gallery block, a native Divi 5 module, saved galleries, and a `[framegrid]` shortcode. It is built to stay small: the three layouts are pure CSS, and the only script (about 6 KB gzipped, no jQuery) is loaded only on pages whose galleries use the lightbox, filters, entrance animations or justified rows.
 
 Features:
 
@@ -22,10 +22,12 @@ Features:
 * Adjustable spacing and corner radius
 * Hover effects: zoom, lift, grayscale to color, dim
 * Soft or strong shadows
-* Captions below the image, as an overlay, or as an overlay on hover
-* Fade or fade-and-rise entrance animations (skipped when visitors prefer reduced motion)
-* Built-in lightbox with keyboard, swipe, captions, a counter and preloading of the next and previous images
-* Filter buttons built from per-image tags
+* Captions below the image, as an overlay, or as an overlay on hover, showing the image caption, title, or both
+* Overlay styles: gradient, tint, centered with a zoom or link icon, or a panel that slides up, in any color and opacity
+* Fade, rise, zoom or blur entrance animations, optionally staggered so images arrive one after another
+* Built-in lightbox that grows out of the clicked image and slides between images, with keyboard, swipe, captions, a counter and preloading of the next and previous images
+* Filter buttons built from per-image tags; images glide into their new places as you filter
+* All motion is skipped for visitors who prefer reduced motion
 * Per-image custom links
 * Optional shuffled order
 * Responsive `srcset` and native lazy loading from WordPress core
@@ -70,14 +72,18 @@ Inline attributes and their defaults:
 * `image_size`: any registered image size (default `large`)
 * `hover`: `zoom`, `lift`, `grayscale`, `dim` or `none` (default `zoom`)
 * `captions`: `none`, `below`, `overlay` or `hover` (default `none`)
-* `caption_source`: `caption` or `title` (default `caption`)
+* `caption_source`: `caption`, `title` or `both` (default `caption`)
+* `overlay`: overlay caption style, `gradient`, `tint`, `center` or `panel` (default `gradient`)
+* `overlay_color`: overlay color as hex, `rgb()` or `hsl()` (default: the accent color, see the FAQ)
+* `overlay_opacity`: `0` to `100` (default `70`)
 * `link`: `lightbox`, `file`, `attachment`, `custom` or `none` (default `lightbox`)
 * `lightbox_captions`: `true` or `false` (default `true`)
 * `new_tab`: open file, attachment and custom links in a new tab (default `false`)
 * `filters`: show filter buttons (default `false`)
 * `filter_all_label`: label for the "All" button
 * `shadow`: `none`, `soft` or `strong` (default `none`)
-* `animation`: `none`, `fade` or `rise` (default `none`)
+* `animation`: `none`, `fade`, `rise`, `zoom` or `blur` (default `none`)
+* `stagger`: images entering together appear one after another (default `false`)
 * `random`: shuffle order on each page load (default `false`)
 
 == Frequently Asked Questions ==
@@ -102,11 +108,27 @@ Masonry uses CSS columns so it needs no layout script and doesn't jump around wh
 
 Set `--fg-accent` (background) and `--fg-accent-text` (text) on `.framegrid` in your theme CSS.
 
+= What colour are overlays if I don't pick one? =
+
+Tint, centered and panel overlays use `--fg-accent` (near-black unless your theme sets it); the gradient overlay uses black. Overlay text is white; set `--fg-overlay-text` on `.framegrid` to change it, for example when you pick a light overlay color.
+
+= Can I turn off the lightbox and filter animations? =
+
+They follow each visitor's reduced-motion setting, so anyone who asked their device for less motion doesn't get them. There is no per-gallery switch.
+
 = Where is the build source? =
 
 The Divi 5 Visual Builder bundle is built from editable source shipped in the plugin itself: `divi/visual-builder/src/` plus `package.json` and `webpack.config.js` in `divi/visual-builder/`. Run `npm install && npm run build` there to regenerate `divi/visual-builder/build/`. The Gutenberg block and front-end files (`block/index.js`, `assets/framegrid.js`) need no build step; edit them directly.
 
 == Changelog ==
+
+= 0.3.0 =
+* Overlay styles for overlay captions: gradient, tint, centered with a zoom or link icon, and a panel that slides up on hover, with overlay color and opacity settings.
+* Captions can show the image title and caption together, in the gallery and the lightbox.
+* Zoom and blur entrance animations, and a stagger option.
+* Filtering animates: images fade out and in, and the rest glide into place.
+* The lightbox grows out of the clicked image, shrinks back on close, and slides between images.
+* Overlay captions now move with the image on the lift hover effect.
 
 = 0.2.0 =
 * Saved galleries: a Galleries screen in wp-admin with the full block editor and live preview, and a short `[framegrid id="…"]` code for Divi 4, other page builders, widgets and the classic editor.

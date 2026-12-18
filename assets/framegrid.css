@@ -1,4 +1,4 @@
-/* Layout works in pure CSS; JavaScript adds the lightbox, filters, entrance animations and justified-row balancing. */
+/* Layout works in pure CSS; JavaScript adds the lightbox, filters, entrance and filter animations and justified-row balancing. */
 .framegrid { --fg-c: var(--fg-cols, 3); --fg-h: var(--fg-row-h, 240px); box-sizing: border-box; }
 .framegrid *, .framegrid *::before, .framegrid *::after { box-sizing: inherit; }
 @media (max-width: 1024px) { .framegrid { --fg-c: var(--fg-cols-t, 2); } }
@@ -6,6 +6,9 @@
 
 .framegrid__item { position: relative; margin: 0; min-width: 0; }
 .framegrid__item[hidden] { display: none !important; }
+.framegrid__items { position: relative; }
+/* Filtered-out images leave the flow while they fade, so the rest can move into place at once. */
+.framegrid__item.fg-leaving { position: absolute; margin: 0; pointer-events: none; }
 .framegrid__link { display: block; position: relative; overflow: hidden; border-radius: var(--fg-radius, 4px); color: inherit; text-decoration: none; }
 .framegrid__img { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
 .framegrid__link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
@@ -44,19 +47,64 @@
 
 /* Captions */
 .framegrid__caption { font-size: .875em; line-height: 1.4; }
+.framegrid__title, .framegrid__text { display: block; }
+.framegrid__title:has(+ .framegrid__text) { font-weight: 600; margin-bottom: .15em; }
 .framegrid--captions-below .framegrid__caption { padding: .5em .125em 0; }
+
+/* Overlays. --fg-overlay is the gallery's overlay color, --fg-overlay-o its opacity (0 to 1). */
 .framegrid--captions-overlay .framegrid__caption,
 .framegrid--captions-hover .framegrid__caption {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 2.5em .9em .75em; color: #fff; pointer-events: none;
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 2.5em .9em .75em;
+    color: var(--fg-overlay-text, #fff); pointer-events: none;
     border-radius: 0 0 var(--fg-radius, 4px) var(--fg-radius, 4px);
     background: linear-gradient(to top, rgba(0, 0, 0, .72), rgba(0, 0, 0, 0));
-    transition: opacity .3s ease, transform .3s ease;
+    background: linear-gradient(to top, color-mix(in srgb, var(--fg-overlay, #000) calc(var(--fg-overlay-o, .72) * 100%), transparent), transparent);
+    transition: opacity .3s ease, transform .35s ease, clip-path .4s cubic-bezier(.2, .7, .2, 1);
 }
 .framegrid--captions-overlay .framegrid__caption a, .framegrid--captions-hover .framegrid__caption a { color: inherit; }
+.framegrid__caption > * { transition: transform .4s cubic-bezier(.2, .7, .2, 1), opacity .4s ease; }
+
+/* Tint and center: a full wash of color. */
+.framegrid--overlay-tint .framegrid__caption,
+.framegrid--overlay-center .framegrid__caption {
+    top: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: .9em 1em;
+    border-radius: var(--fg-radius, 4px);
+    background: rgba(17, 24, 39, .7);
+    background: color-mix(in srgb, var(--fg-overlay, var(--fg-accent, #111827)) calc(var(--fg-overlay-o, .7) * 100%), transparent);
+}
+.framegrid--overlay-center .framegrid__caption { justify-content: center; align-items: center; gap: .6em; text-align: center; }
+.framegrid--overlay-center .framegrid__title { font-size: 1.15em; }
+
+/* Panel: a solid bar along the bottom. */
+.framegrid--overlay-panel .framegrid__caption {
+    padding: .7em .9em;
+    background: rgba(17, 24, 39, .7);
+    background: color-mix(in srgb, var(--fg-overlay, var(--fg-accent, #111827)) calc(var(--fg-overlay-o, .7) * 100%), transparent);
+}
+
+.framegrid__icon {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 2.75em; height: 2.75em; border: 1.5px solid currentColor; border-radius: 50%;
+}
+.framegrid__icon svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Keep overlays on a lifted image. */
+.framegrid--hover-lift:is(.framegrid--captions-overlay, .framegrid--captions-hover) a.framegrid__link:hover + .framegrid__caption,
+.framegrid--hover-lift:is(.framegrid--captions-overlay, .framegrid--captions-hover) a.framegrid__link:focus-visible + .framegrid__caption { transform: translateY(-4px); }
+
 @media (hover: hover) {
     .framegrid--captions-hover .framegrid__caption { opacity: 0; transform: translateY(.5em); }
+    .framegrid--captions-hover.framegrid--overlay-tint .framegrid__caption,
+    .framegrid--captions-hover.framegrid--overlay-center .framegrid__caption { transform: none; }
+    .framegrid--captions-hover.framegrid--overlay-tint .framegrid__caption > *,
+    .framegrid--captions-hover.framegrid--overlay-center .framegrid__caption > * { transform: translateY(.6em); opacity: 0; }
+    .framegrid--captions-hover.framegrid--overlay-panel .framegrid__caption { opacity: 1; transform: none; clip-path: inset(100% 0 0 0); }
+    .framegrid--captions-hover.framegrid--overlay-panel .framegrid__caption > * { transform: translateY(.75em); }
+
     .framegrid--captions-hover .framegrid__item:hover .framegrid__caption,
-    .framegrid--captions-hover .framegrid__item:focus-within .framegrid__caption { opacity: 1; transform: none; }
+    .framegrid--captions-hover .framegrid__item:focus-within .framegrid__caption { opacity: 1; transform: none; clip-path: inset(0); }
+    .framegrid--captions-hover .framegrid__item:hover .framegrid__caption > *,
+    .framegrid--captions-hover .framegrid__item:focus-within .framegrid__caption > * { opacity: 1; transform: none; }
 }
 
 /* Filters (revealed by the script, since they need it to work) */
@@ -71,10 +119,11 @@
 .framegrid__filter:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
 /* Entrance animations: only hide items once the script has confirmed it is running. */
-.framegrid.fg-js.framegrid--anim-fade .framegrid__item,
-.framegrid.fg-js.framegrid--anim-rise .framegrid__item { opacity: 0; transition: opacity .6s ease, transform .6s ease; }
+.framegrid.fg-js .framegrid__item { opacity: 0; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1), filter .6s ease; }
 .framegrid.fg-js.framegrid--anim-rise .framegrid__item { transform: translateY(24px); }
-.framegrid.fg-js .framegrid__item.fg-in { opacity: 1; transform: none; }
+.framegrid.fg-js.framegrid--anim-zoom .framegrid__item { transform: scale(.92); }
+.framegrid.fg-js.framegrid--anim-blur .framegrid__item { filter: blur(12px); }
+.framegrid.fg-js .framegrid__item.fg-in { opacity: 1; transform: none; filter: none; }
 
 /* Lightbox */
 .fg-lightbox {
@@ -86,7 +135,10 @@
 .fg-lightbox__stage { position: absolute; inset: 3.5rem 4rem 4.5rem; display: flex; align-items: center; justify-content: center; touch-action: pan-y pinch-zoom; }
 .fg-lightbox__img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; transition: opacity .2s ease; }
 .fg-lightbox__img.is-loading { opacity: 0; }
-.fg-lightbox__caption { position: absolute; left: 4rem; right: 4rem; bottom: 1rem; min-height: 2.5rem; text-align: center; font-size: .95rem; line-height: 1.4; }
+.fg-lightbox__caption { position: absolute; left: 4rem; right: 4rem; bottom: 1rem; min-height: 2.5rem; text-align: center; font-size: .95rem; line-height: 1.4; white-space: pre-line; }
+/* The thumbnail that grows into place while the full image loads. */
+.fg-lightbox__ghost { position: absolute; margin: 0; max-width: none; max-height: none; object-fit: cover; pointer-events: none; transform-origin: 0 0; }
+.fg-lightbox__img { transform-origin: 0 0; }
 .fg-lightbox__counter { position: absolute; top: 1.1rem; left: 1.25rem; font-size: .85rem; opacity: .75; font-variant-numeric: tabular-nums; }
 .fg-lightbox__btn {
     position: absolute; appearance: none; display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -108,9 +160,9 @@
 html.fg-lightbox-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-    .framegrid__img, .framegrid__link, .framegrid__caption, .fg-lightbox__img,
+    .framegrid__img, .framegrid__link, .framegrid__caption, .framegrid__caption > *, .fg-lightbox__img,
     .framegrid.fg-js .framegrid__item { transition: none !important; transform: none !important; }
-    .framegrid.fg-js .framegrid__item { opacity: 1 !important; }
+    .framegrid.fg-js .framegrid__item { opacity: 1 !important; filter: none !important; }
 }
 
 /* Divi 5 Visual Builder placeholder */
